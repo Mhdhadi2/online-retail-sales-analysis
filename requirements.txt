@@ -1,0 +1,11 @@
+pandas
+numpy
+matplotlib
+seaborn
+openpyxl
+fastapi
+uvicorn
+pydantic
+notebook
+jupyter
+ipykernel

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Retail Sales Analysis Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Loading dashboard...</p>
+        </div>
+    </div>
+
+    <!-- Error Overlay -->
+    <div id="errorOverlay" class="error-overlay hidden">
+        <div class="error-content">
+            <i data-lucide="alert-circle" class="error-icon"></i>
+            <h2>Connection Error</h2>
+            <p id="errorMessage">Unable to connect to the backend server.</p>
+            <p class="error-note">Please make sure the backend is running on http://localhost:8003</p>
+            <button onclick="retryConnection()" class="retry-button">Retry</button>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i data-lucide="bar-chart-2"></i>
+                    <span>Retail Analytics</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-link active" data-section="overview">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="#revenue" class="nav-link" data-section="revenue">
+                    <i data-lucide="trending-up"></i>
+                    <span>Revenue Trends</span>
+                </a>
+                <a href="#countries" class="nav-link" data-section="countries">
+                    <i data-lucide="globe"></i>
+                    <span>Countries</span>
+                </a>
+                <a href="#products" class="nav-link" data-section="products">
+                    <i data-lucide="package"></i>
+                    <span>Products</span>
+                </a>
+                <a href="#customers" class="nav-link" data-section="customers">
+                    <i data-lucide="users"></i>
+                    <span>Customers</span>
+                </a>
+                <a href="#insights" class="nav-link" data-section="insights">
+                    <i data-lucide="lightbulb"></i>
+                    <span>Insights</span>
+                </a>
+                <a href="#transactions" class="nav-link" data-section="transactions">
+                    <i data-lucide="list"></i>
+                    <span>Transactions</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-filters">
+                <div class="filters-title">
+                    <i data-lucide="filter"></i>
+                    <span>Filters</span>
+                </div>
+                <div class="filter-group">
+                    <label for="countryFilter">Country</label>
+                    <select id="countryFilter" onchange="applyFilters()">
+                        <option value="">All Countries</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="monthFilter">Month</label>
+                    <select id="monthFilter" onchange="applyFilters()">
+                        <option value="">All Months</option>
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="productFilter">Product Search</label>
+                    <input type="text" id="productFilter" placeholder="Search products..." onkeyup="applyFilters()">
+                </div>
+                <div class="filter-group">
+                    <label for="customerTypeFilter">Customer Type</label>
+                    <select id="customerTypeFilter" onchange="applyFilters()">
+                        <option value="">All Types</option>
+                        <option value="Known Customer">Known Customer</option>
+                        <option value="Unknown Customer">Unknown Customer</option>
+                    </select>
+                </div>
+                <button onclick="clearFilters()" class="reset-filters">
+                    <i data-lucide="rotate-ccw"></i>
+                    Reset Filters
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div id="apiStatus" class="status-badge">
+                    <i data-lucide="activity" class="status-icon"></i>
+                    <span>API: Checking...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <div>
+                    <h1>Online Retail Sales Analysis Dashboard</h1>
+                    <p>Business analytics and revenue insights</p>
+                </div>
+            </header>
+
+            <!-- KPI Cards -->
+            <section class="kpi-section">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon kpi-icon-blue">
+                            <i data-lucide="dollar-sign"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3>Total Revenue</h3>
+                            <p id="totalRevenue" class="kpi-value">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon kpi-icon-green">
+                            <i data-lucide="shopping-cart"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3>Total Orders</h3>
+                            <p id="totalOrders" class="kpi-value">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon kpi-icon-purple">
+                            <i data-lucide="package"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3>Products Sold</h3>
+                            <p id="productsSold" class="kpi-value">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon kpi-icon-orange">
+                            <i data-lucide="users"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3>Total Customers</h3>
+                            <p id="totalCustomers" class="kpi-value">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon kpi-icon-pink">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3>Avg Order Value</h3>
+                            <p id="avgOrderValue" class="kpi-value">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon kpi-icon-indigo">
+                            <i data-lucide="globe"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3>Top Country</h3>
+                            <p id="topCountry" class="kpi-value">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Overview Section -->
+            <section id="overview" class="content-section">
+                <div class="section-header">
+                    <h2><i data-lucide="layout-dashboard"></i> Dashboard Overview</h2>
+                </div>
+                <div class="overview-card">
+                    <p>
+                        This dashboard provides comprehensive insights into online retail sales performance,
+                        including revenue trends, customer behavior, product performance, and geographic analysis.
+                        Use the filters in the sidebar to explore specific aspects of the data.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Revenue Trends Section -->
+            <section id="revenue" class="content-section">
+                <div class="section-header">
+                    <h2><i data-lucide="trending-up"></i> Revenue Trends</h2>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Monthly Revenue Trend</h3>
+                        <canvas id="monthlyRevenueChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Monthly Orders Trend</h3>
+                        <canvas id="monthlyOrdersChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Average Order Value Trend</h3>
+                        <canvas id="avgOrderValueChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Revenue by Hour</h3>
+                        <canvas id="revenueByHourChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Countries Section -->
+            <section id="countries" class="content-section">
+                <div class="section-header">
+                    <h2><i data-lucide="globe"></i> Countries Analysis</h2>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card chart-card-full">
+                        <h3>Top Countries by Revenue</h3>
+                        <canvas id="topCountriesChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="content-section">
+                <div class="section-header">
+                    <h2><i data-lucide="package"></i> Products Analysis</h2>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card chart-card-full">
+                        <h3>Top Products by Revenue</h3>
+                        <canvas id="topProductsRevenueChart"></canvas>
+                    </div>
+                    <div class="chart-card chart-card-full">
+                        <h3>Top Products by Quantity</h3>
+                        <canvas id="topProductsQuantityChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customers Section -->
+            <section id="customers" class="content-section">
+                <div class="section-header">
+                    <h2><i data-lucide="users"></i> Customer Analysis</h2>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card chart-card-full">
+                        <h3>Customer Type Breakdown</h3>
+                        <canvas id="customerTypeChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Insights Section -->
+            <section id="insights" class="content-section">
+                <div class="section-header">
+                    <h2><i data-lucide="lightbulb"></i> Business Insights</h2>
+                </div>
+                <div class="insights-card">
+                    <div class="insights-grid">
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-blue">
+                                <i data-lucide="globe"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Best Performing Country</h4>
+                                <p id="bestCountry">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-green">
+                                <i data-lucide="award"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Top Selling Product</h4>
+                                <p id="topProduct">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-purple">
+                                <i data-lucide="calendar"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Peak Sales Month</h4>
+                                <p id="peakMonth">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-orange">
+                                <i data-lucide="users"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Customer Behavior</h4>
+                                <p id="customerBehavior">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="recommendations">
+                        <h3><i data-lucide="target"></i> Strategic Recommendations</h3>
+                        <ul id="recommendationsList">
+                            <li>Loading recommendations...</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="transactions" class="content-section">
+                <div class="section-header">
+                    <h2><i data-lucide="list"></i> Recent Transactions</h2>
+                    <span id="transactionCount" class="transaction-count">Showing 0 transactions</span>
+                </div>
+                <div class="transactions-card">
+                    <div class="table-container">
+                        <table id="transactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Invoice No</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Revenue</th>
+                                    <th>Country</th>
+                                    <th>Customer Type</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsBody">
+                                <tr>
+                                    <td colspan="7" class="loading-row">Loading transactions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
