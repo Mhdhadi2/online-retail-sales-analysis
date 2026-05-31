@@ -1,106 +1,86 @@
 # Online Retail Sales Analysis Dashboard
 
+A small data analysis + dashboard project for exploring the UCI Online Retail dataset.
+
 ## Overview
+This project cleans and analyzes historical online retail transactions and serves the results through a simple local dashboard.
 
-This project analyzes online retail sales data to provide business insights through data cleaning, exploratory data analysis, and an interactive dashboard. It processes the UCI Online Retail dataset and visualizes key metrics like revenue trends, product performance, customer behavior, and geographic analysis.
-
-## Dataset
-
-This project uses the UCI Online Retail dataset. The dataset file should be placed at:
-
-```
-data/real/Online Retail.xlsx
-```
-
-## Tools Used
-
-- Python
-- Pandas
-- Matplotlib
-- Seaborn
-- FastAPI
-- HTML
-- CSS
-- JavaScript
-- Chart.js
+It includes:
+- Python scripts for cleaning the raw Excel dataset and running exploratory analysis
+- A FastAPI backend that exposes summary stats and chart data
+- A basic HTML/CSS/JavaScript frontend that calls the API and displays KPIs and charts
 
 ## Features
+- Load and clean the UCI Online Retail dataset (`.xlsx`)
+- Remove cancelled invoices and invalid transactions
+- Create a revenue column and basic time-based features (year, month, etc.)
+- Run exploratory analysis scripts (EDA)
+- Serve stats, charts, and transactions through a FastAPI API
+- Local dashboard frontend (HTML/CSS/JS) that visualizes KPIs and charts
 
-- Cleans the Online Retail dataset
-- Removes cancelled and invalid transactions
-- Calculates revenue
-- Shows sales KPIs
-- Shows product, country, customer type, and monthly revenue analysis
-- Provides a FastAPI backend
-- Provides a simple HTML/CSS/JS dashboard
+## Technologies Used
+- Python
+  - pandas, numpy
+  - matplotlib, seaborn
+  - openpyxl
+  - FastAPI, uvicorn, pydantic
+- Frontend: HTML, CSS, JavaScript, Chart.js
+
+## Project Structure
+- `data/`
+  - `real/Online Retail.xlsx` — raw dataset file (you provide this locally)
+  - `processed/online_retail_cleaned.csv` — cleaned dataset output
+- `src_python/` — data cleaning and EDA scripts
+- `backend/` — FastAPI app and data services
+- `frontend/` — local dashboard (open `index.html`)
+- `reports/` — saved figures/outputs
+- `requirements.txt` — Python dependencies
 
 ## How to Run
-
-1. **Activate virtual environment:**
+1. Clone the repository and enter the folder:
    ```bash
-   .venv\Scripts\Activate.ps1
+   git clone https://github.com/Mhdhadi2/online-retail-sales-analysis.git
+   cd online-retail-sales-analysis
    ```
 
-2. **Install requirements:**
+2. Create and activate a virtual environment (recommended):
+   ```bash
+   python -m venv .venv
+   # Windows PowerShell
+   .venv\Scripts\Activate.ps1
+   # macOS/Linux
+   # source .venv/bin/activate
+   ```
+
+3. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Clean the data:**
+4. Add the dataset file:
+   - Place the Excel file here:
+     - `data/real/Online Retail.xlsx`
+
+5. Clean the dataset:
    ```bash
    python src_python/data_cleaning.py
    ```
 
-4. **Run EDA:**
+6. Run EDA (optional):
    ```bash
    python src_python/eda.py
    ```
 
-5. **Start backend:**
+7. Start the backend API:
    ```bash
    uvicorn backend.main:app --reload --port 8003
    ```
 
-6. **Open frontend:**
-   Open `frontend/index.html` using VS Code Live Server
+8. Open the dashboard:
+   - Open `frontend/index.html` (for example using VS Code Live Server).
 
-## Project Structure
-
-```
-online-retail-sales-analysis/
-├── data/
-│   ├── real/
-│   │   └── Online Retail.xlsx
-│   └── processed/
-│       └── online_retail_cleaned.csv
-├── src_python/
-│   ├── data_cleaning.py
-│   └── eda.py
-├── backend/
-│   ├── main.py
-│   ├── data_service.py
-│   └── schemas.py
-├── frontend/
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-├── reports/
-│   └── figures/
-├── requirements.txt
-└── .gitignore
-```
-
-## Limitations
-
-- Dataset is historical data from 2010–2011.
-- It may not reflect current retail behavior.
-- Missing CustomerID values limit customer-level analysis.
-- Cancelled and invalid transactions are removed from the main analysis.
-- The dashboard runs locally.
-
-## Future Improvements
-
-- Deploy the dashboard online
-- Add database storage
-- Add customer segmentation
-- Add more advanced product analysis
+## What I Learned
+- How to clean messy transactional data and handle edge cases (cancellations, invalid rows)
+- How to compute simple KPIs and time-based features for analysis
+- How to expose analysis results through a small FastAPI backend
+- How to connect a frontend dashboard to an API and visualize data with Chart.js
